@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gobble Getaway: Farmageddon — a turkey escape game</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Gobble Getaway: Farmageddon. A turkey runs from the farmer through the farmyard, cornfield, barn and kitchen."></canvas>
+
+<!-- In-game HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-left">
+      <div id="hud-hearts" class="hearts">♥♥♥</div>
+      <div id="hud-combo" class="combo"></div>
+    </div>
+    <div class="hud-center">
+      <div class="score-line"><span class="label">SCORE</span> <span id="hud-score">0</span></div>
+      <div class="dist-line"><span id="hud-distance">0 m / 1600 m</span> · <span id="hud-zone">FARMYARD</span></div>
+      <div id="hud-best" class="best-line">BEST 0</div>
+    </div>
+    <div class="hud-right">
+      <div id="hud-meter" class="meter">
+        <div id="hud-meter-fill" class="meter-fill"></div>
+        <span id="hud-meter-label" class="meter-label">GOBBLE 0%</span>
+      </div>
+      <div id="hud-chase" class="meter chase">
+        <div id="hud-chase-fill" class="meter-fill chase-fill"></div>
+        <span id="hud-chase-label" class="meter-label">FARMER 25 m</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="hint" class="hidden">A / ← move &nbsp;·&nbsp; D / → move &nbsp;·&nbsp; SPACE jump &nbsp;·&nbsp; S / ↓ slide &nbsp;·&nbsp; SHIFT wing dash &nbsp;·&nbsp; G / H gobble burst &nbsp;·&nbsp; ESC pause</div>
+<div id="banner" class="hidden"></div>
+<div id="flash" class="hidden"></div>
+
+<!-- Title screen -->
+<div id="screen-title" class="screen left hidden">
+  <div class="panel title-panel">
+    <div class="kicker">THANKSGIVING IS COMING… RUN!</div>
+    <h1 class="title">GOBBLE<br>GETAWAY</h1>
+    <div class="subtitle">— FARMAGEDDON —</div>
+    <p class="tagline">The farmer is coming for dinner. You are dinner.<br>Outrun him through the farmyard, the cornfield, the barn — and the kitchen.</p>
+    <div class="buttons">
+      <button id="btn-play" class="btn big">▶ PLAY</button>
+      <button id="btn-howto" class="btn">HOW TO PLAY</button>
+      <button id="btn-settings" class="btn">SETTINGS</button>
+      <button id="btn-credits" class="btn">CREDITS</button>
+    </div>
+    <div class="foot">Best escape wins. Feathers charge your Gobble Burst — G or H to fire it.</div>
+  </div>
+</div>
+
+<!-- How to play -->
+<div id="screen-howto" class="screen hidden">
+  <div class="panel">
+    <h2>HOW TO PLAY</h2>
+    <p>Thanksgiving is coming and you are the main dish. Run 1600 m from the farmyard gate to the kitchen back door — and don't get caught.</p>
+    <table class="keys">
+      <tr><td>A / ←</td><td>Move left</td></tr>
+      <tr><td>D / →</td><td>Move right</td></tr>
+      <tr><td>SPACE</td><td>Jump (hay bales, fences, knives, stalks)</td></tr>
+      <tr><td>S / ↓</td><td>Slide (under boards and beams)</td></tr>
+      <tr><td>SHIFT</td><td>Wing Dash — a short speed burst</td></tr>
+      <tr><td>G or H</td><td>Gobble Burst — when the meter is full, the farmer stumbles and falls back 15 m</td></tr>
+      <tr><td>ESC</td><td>Pause</td></tr>
+    </table>
+    <p>Golden feathers charge your Gobble meter and score 50. Corn scores 25. The farmer closes in when you get hit — at 0 m, dinner is served. Three hearts. Four zones: Farmyard, Cornfield, The Barn, Kitchen Nightmare. Beware the glowing oven and the giant carving knife.</p>
+    <div class="buttons"><button id="btn-back-howto" class="btn big">BACK</button></div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="screen-settings" class="screen hidden">
+  <div class="panel">
+    <h2>SETTINGS</h2>
+    <label class="setting">Volume
+      <input id="volume" type="range" min="0" max="100" value="70">
+    </label>
+    <div class="buttons">
+      <button id="btn-mute" class="btn">🔊 SOUND ON</button>
+      <button id="btn-back-settings" class="btn big">BACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Credits -->
+<div id="screen-credits" class="screen hidden">
+  <div class="panel">
+    <h2>CREDITS</h2>
+    <p>GOBBLE GETAWAY: FARMAGEDDON — an original turkey escape game.</p>
+    <p>Built with Three.js, vendored locally. All characters, art, music and sounds are original and made for this game. No network, no tracking — everything runs from local files.</p>
+    <p>Made for the make.fun turkey-run-game-01 bounty.</p>
+    <div class="buttons"><button id="btn-back-credits" class="btn big">BACK</button></div>
+  </div>
+</div>
+
+<!-- Paused -->
+<div id="screen-paused" class="screen hidden">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <p>The farmer waits. He is patient. You should not be.</p>
+    <div class="buttons">
+      <button id="btn-resume" class="btn big">▶ RESUME</button>
+      <button id="btn-restart-pause" class="btn">RESTART</button>
+      <button id="btn-menu-pause" class="btn">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- Caught -->
+<div id="screen-caught" class="screen hidden">
+  <div class="panel">
+    <h2 class="caught-title">CAUGHT!</h2>
+    <p class="caught-joke">The farmer got you. The oven was preheating. The gravy boat is already out.</p>
+    <p id="caught-stats" class="stats"></p>
+    <div class="buttons">
+      <button id="btn-retry" class="btn big">↻ RUN AGAIN</button>
+      <button id="btn-menu-caught" class="btn">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<!-- Escaped -->
+<div id="screen-escaped" class="screen hidden">
+  <div class="panel">
+    <h2 class="escaped-title">ESCAPED!</h2>
+    <div id="escaped-grade" class="grade">S</div>
+    <p class="escaped-joke">You slipped out the kitchen back door, feathers flying, gravy uneaten. The turkey lives to gobble another day!</p>
+    <p id="escaped-stats" class="stats"></p>
+    <div class="buttons">
+      <button id="btn-again" class="btn big">↻ PLAY AGAIN</button>
+      <button id="btn-menu-escaped" class="btn">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite"></p>
+
+<script src="./vendor/three.min.js"></script>
+<script src="./src/config.js"></script>
+<script src="./src/random.js"></script>
+<script src="./src/audio.js"></script>
+<script src="./src/input.js"></script>
+<script src="./src/turkey.js"></script>
+<script src="./src/farmer.js"></script>
+<script src="./src/terrain.js"></script>
+<script src="./src/props-outdoor.js"></script>
+<script src="./src/props-indoor.js"></script>
+<script src="./src/zones.js"></script>
+<script src="./src/obstacles.js"></script>
+<script src="./src/pickups.js"></script>
+<script src="./src/hud.js"></script>
+<script src="./src/shots.js"></script>
+<script src="./src/main.js"></script>
+<script>window.GG.bootGame();</script>
+</body>
+</html>
