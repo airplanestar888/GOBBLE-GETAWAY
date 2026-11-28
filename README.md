@@ -8,6 +8,8 @@
 
 An entry for the [make.fun turkey-run-game-01 bounty](https://make.fun/bounty/turkey-run-game-01).
 
+**Play it here: https://xeno.envi.web.id/turkey/index.html**
+
 ## Play
 
 Open `game/index.html` in desktop Chrome — it also opens straight from `file://`, no server needed, no network, no install. Or serve it: `node serve.ts` then open http://localhost:8080.
